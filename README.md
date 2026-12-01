@@ -1,8 +1,8 @@
 # Incident Desk
 
-**Evidence before answers.** An engineering portfolio project by [harvestmoonpete](https://github.com/harvestmoonpete) demonstrating TypeScript telemetry, Python investigations, evaluation, and a React investigation workspace.
+**Evidence before answers.** An engineering portfolio project by [Daniel Oliveros](https://github.com/ogdevhq) demonstrating TypeScript telemetry, Python investigations, evaluation, and a React investigation workspace.
 
-[Open the interactive demo](https://harvestmoonpete.github.io/incident-desk/)
+[Open the interactive demo](https://ogdevhq.github.io/incident-desk/)
 
 ## Three-minute walkthrough
 

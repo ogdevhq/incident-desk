@@ -143,7 +143,7 @@ function App() {
               ? "Fault injection is isolated to your Docker environment."
               : "Deterministic fixtures. No live backend or AI requests."}
           </p>
-          <a href="https://github.com/harvestmoonpete/incident-desk">
+          <a href="https://github.com/ogdevhq/incident-desk">
             View source ↗
           </a>
         </div>
