@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { desk, live, scenarios, Snapshot, Report, Scenario } from "./data";
 import { EvidenceLab } from "./EvidenceLab";
+import { SignalCharts } from "./SignalCharts";
+import { appendSample, fixtureHistory, type History } from "./signals";
 import "./style.css";
 function App() {
   const [state, setState] = useState<Snapshot | null>(null),
@@ -10,6 +12,16 @@ function App() {
     [error, setError] = useState(""),
     [model, setModel] = useState(false),
     [selected, setSelected] = useState("");
+  const [history, setHistory] = useState<History | null>(null);
+  /** Show a snapshot and record it in the signal history. */
+  function load(snapshot: Snapshot) {
+    setState(snapshot);
+    setHistory((h) =>
+      live
+        ? appendSample(h, snapshot, new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }))
+        : fixtureHistory(snapshot.scenario),
+    );
+  }
   const [reportVersion, setReportVersion] = useState(0);
   const labHeading = useRef<HTMLHeadingElement>(null);
   const [preview, setPreview] = useState<{
@@ -49,7 +61,7 @@ function App() {
   }
   function startChallenge() {
     void run(async () => {
-      setState(await desk.select("queue"));
+      load(await desk.select("queue"));
       setReport(null);
       setPreview(null);
       setSelected("");
@@ -76,12 +88,12 @@ function App() {
     }
   }
   useEffect(() => {
-    void run(async () => setState(await desk.snapshot()));
+    void run(async () => load(await desk.snapshot()));
   }, []);
   function choose(s: Scenario) {
     setChallenge(false);
     void run(async () => {
-      setState(await desk.select(s));
+      load(await desk.select(s));
       setReport(null);
       setPreview(null);
       setSelected("");
@@ -159,7 +171,7 @@ function App() {
             onClick={() =>
               void run(async () => {
                 setChallenge(false);
-                setState(await desk.reset());
+                load(await desk.reset());
                 setReport(null);
                 setPreview(null);
                 setSelected("");
@@ -296,7 +308,7 @@ function App() {
             {error}{" "}
             <button
               onClick={() =>
-                void run(async () => setState(await desk.snapshot()))
+                void run(async () => load(await desk.snapshot()))
               }
             >
               Retry connection
@@ -349,7 +361,7 @@ function App() {
                     evidence: result.evidence ?? state?.evidence ?? [],
                   });
                   if (result.evidence && state)
-                    setState({ ...state, evidence: result.evidence });
+                    load({ ...state, evidence: result.evidence });
                 })
               }
             >
@@ -539,6 +551,16 @@ function App() {
             )}
           </section>
         </div>
+        {history && (
+          <SignalCharts
+            history={history}
+            live={live}
+            busy={busy}
+            selected={selected}
+            cited={report?.hypotheses.flatMap((h) => h.evidence_ids) ?? []}
+            onSample={() => void run(async () => load(await desk.snapshot()))}
+          />
+        )}
         {report && (
           <EvidenceLab
             key={reportVersion}
