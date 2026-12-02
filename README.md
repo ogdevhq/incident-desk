@@ -7,7 +7,7 @@
 ## Three-minute walkthrough
 
 1. Choose a deployment regression, exhausted database pool, or growing work queue.
-2. Inspect the observations and their stable evidence IDs.
+2. Inspect the observations, their stable evidence IDs, and how each signal moved in **Signal history**.
 3. Run the investigation, follow evidence links, and inspect the proposed next steps.
 4. Switch scenarios or reset the workspace to repeat the demonstration.
 
@@ -30,6 +30,12 @@ Run an investigation, then choose **Test evidence** in the report toolbar. Withh
 This experiment runs in the browser in both deployment modes. For Compose it uses the report’s captured local telemetry; for Pages it uses offline fixtures. Both sides use the same transparent browser rules even when the original report came from an optional model. It never changes the original report, recollects telemetry, calls a model, or changes a service fault. Withholding an observation is not a recovery action, and rule confidence is not a calibrated probability. Unknown evidence types remain in the source snapshot but do not add unsupported rules.
 
 Changing a selection clears its old result; restoring signals or running a new investigation resets the experiment. **Download comparison JSON** exports the captured evidence, included/excluded IDs, prediction, source report metadata, and both rule results with explicit experiment limitations. Unit tests cover necessary and non-supporting signals across all scenarios, empty evidence, traceable references, and snapshot isolation. Desktop/mobile browser tests cover predictions, stale-result clearing, exports, reset, new runs, and contrast.
+
+### Signal history charts
+
+Each signal gets its own small chart below the evidence and report, so you can see whether it spiked, climbed or held steady. Hover a chart to read any sample. **Show data table** lists every value without hovering. Each chart also has a text summary for screen readers, for example "queue-1 (queue) rose from 2 to 18 over 8 samples". After you run an investigation, charts for the signals its hypotheses cite are marked **Cited in report**. Pool and error axes start at their real capacity (4 connections, 12 requests), so a one-connection flutter does not look like an outage.
+
+On Pages the charts show eight deterministic fixture samples, five minutes apart, ending at the values in the evidence panel. They illustrate each incident's shape and are not measured metrics. With Compose, the history holds only samples actually collected from the local service: selecting a scenario, running an investigation, or pressing **Take another sample**. Each sample runs 12 real handler requests, and queue samples add a 20-job burst, so sampling grows the backlog. Nothing polls in the background. Changing scenario starts a new history because the service resets its counters, and the browser keeps at most 24 samples.
 
 ### Downloadable investigation report
 
